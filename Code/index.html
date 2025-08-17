@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>For My Love ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#0f0c29; --bg2:#302b63; --bg3:#24243e; --accent:#ff4d6d; --light:#fff5f7;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:#fff; background: radial-gradient(1200px 600px at 10% 10%, #3a2b8a55, transparent), linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3)); overflow-x:hidden}
+
+    /* Floating hearts background */
+    .hearts{position:fixed; inset:0; pointer-events:none; z-index:0}
+    .heart{position:absolute; font-size:18px; opacity:.9; animation:floatUp 8s linear infinite}
+    @keyframes floatUp{ 0%{ transform:translateY(10vh) scale(.8) rotate(0); opacity:.1 } 40%{opacity:.8} 100%{ transform:translateY(-110vh) scale(1.5) rotate(360deg); opacity:0 } }
+
+    .container{position:relative; z-index:1; max-width:1100px; margin:40px auto; padding:20px}
+    .hero{display:flex; flex-wrap:wrap; align-items:center; gap:18px; justify-content:space-between}
+    .title{font-size:clamp(28px,4vw,44px); font-weight:800; letter-spacing:.5px}
+    .subtitle{opacity:.85; font-weight:300}
+    .card{background:linear-gradient(180deg,#ffffff12,#ffffff06); border:1px solid #ffffff20; border-radius:24px; padding:18px; box-shadow:0 10px 40px #00000040; backdrop-filter: blur(8px)}
+
+    .controls{display:flex; flex-wrap:wrap; gap:10px}
+    .btn{--shadow: 0 10px 20px #ff4d6d40; appearance:none; border:none; border-radius:14px; padding:12px 16px; background:linear-gradient(180deg,#ff6b8a,#ff4068); color:white; font-weight:700; cursor:pointer; box-shadow:var(--shadow); transition:transform .1s ease, filter .2s ease}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.secondary{background:linear-gradient(180deg,#6c63ff,#5948ff)}
+    .btn.ghost{background:#ffffff12; border:1px solid #ffffff30; font-weight:600}
+    .btn:disabled{opacity:.5; cursor:not-allowed}
+
+    .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:12px; margin-top:16px}
+    .tile{border-radius:18px; padding:16px; text-align:center; background:linear-gradient(180deg,#ffffff10,#ffffff08); border:1px solid #ffffff20; position:relative; overflow:hidden; cursor:pointer; transition:transform .08s ease, box-shadow .2s ease}
+    .tile:hover{transform:translateY(-2px); box-shadow:0 12px 28px #00000040}
+    .letter{font-size:36px; font-weight:800; text-shadow:0 8px 24px #00000060}
+    .line{font-size:12px; opacity:.9; margin-top:6px}
+
+    .display{margin-top:18px; padding:20px; min-height:120px}
+    .display .big-letter{font-size:48px; font-weight:800; color:var(--accent)}
+    .type{font-size:18px; line-height:1.5}
+
+    .panel{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    input, select{background:#ffffff10; border:1px solid #ffffff30; color:#fff; padding:10px 12px; border-radius:12px; outline:none}
+    input::placeholder{color:#ffffffaa}
+
+    .footer{opacity:.8; text-align:center; margin:26px auto 10px}
+    .hidden{display:none}
+
+    /* Simple confetti hearts burst */
+    .burst{position:fixed; inset:0; pointer-events:none}
+    .burst span{position:absolute; font-size:22px; animation:pop 1200ms ease forwards}
+    @keyframes pop{0%{transform:translate(var(--x),var(--y)) scale(.6) rotate(0); opacity:1} 100%{transform:translate(calc(var(--x) * 2), calc(var(--y) * 2 - 120px)) scale(1.4) rotate(320deg); opacity:0}}
+  </style>
+</head>
+<body>
+  <div class="hearts" id="bgHearts"></div>
+
+  <div class="container">
+    <section class="hero card">
+      <div>
+        <div class="title">To the Love of My Life — Bhakti 💖</div>
+        <div class="subtitle">Tap any letter A–Z to hear a loving sentence. Add your memories, play all, or send a random surprise.</div>
+      </div>
+      <div class="panel">
+        <input id="nameIn" type="text" placeholder="Her name (optional)" value="Bhakti💞" />
+        <input id="startDate" type="date" title="28/02/25" />
+        <select id="voiceLang" title="Voice language">
+          <option value="en-IN">English (India)</option>
+          <option value="en-US">English (US)</option>
+          <option value="hi-IN">Hindi (India)</option>
+        </select>
+        <button class="btn secondary" id="playAll">▶ Play A–Z</button>
+        <button class="btn" id="randomOne">🎁 Random Surprise</button>
+        <button class="btn ghost" id="addLine">➕ Add a Memory</button>
+        <button class="btn ghost" id="musicBtn">♪ Music: Off</button>
+      </div>
+    </section>
+
+    <section class="card display" id="display">
+      <div class="big-letter" id="bigLetter">A</div>
+      <div class="type" id="typed">Always and forever, I choose you. 💘</div>
+    </section>
+
+    <section class="card">
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="footer">
+      <div id="counter">Days in love: 0</div>
+      <small>Tip: Save this page file and open on your phone or laptop. Everything works offline.</small>
+    </section>
+  </div>
+
+  <!-- Optional background music: replace src with your own mp3 link or file name placed next to this HTML. -->
+  <audio id="bgm" loop src=""></audio>
+
+  <!-- Add Memory Modal (very lightweight) -->
+  <dialog id="memodal" style="border:none; border-radius:16px; background:#1b1735; color:white; padding:20px; max-width:520px">
+    <h3 style="margin:0 0 10px; font-weight:800">Add a memory / custom line</h3>
+    <p style="margin:0 0 10px; opacity:.9">Write something sweet. You can use {name} to auto-insert her name.</p>
+    <textarea id="memText" rows="4" style="width:100%; padding:12px; border-radius:12px; background:#ffffff12; color:#fff; border:1px solid #ffffff30" placeholder="e.g., {name}, your smile is my favorite sunrise."></textarea>
+    <div style="display:flex; gap:8px; margin-top:10px; justify-content:flex-end">
+      <button class="btn ghost" id="cancelMem">Cancel</button>
+      <button class="btn" id="saveMem">Save</button>
+    </div>
+  </dialog>
+
+  <div class="burst" id="burst"></div>
+
+  <script>
+    // --- DATA ---
+    const letterMessages = {
+      A:["Always and forever, I choose you.", "All my roads lead to your heart."],
+      B:["Because of you, I believe in magic.", "Baby, you're my best decision."],
+      C:["Can't stop smiling when I think of you.", "Cherishing you is my daily habit."],
+      D:["Darling, you are my dream come true.", "Day or night, it's you I adore."],
+      E:["Every heartbeat says your name.", "Each moment with you feels like home."],
+      F:["For you, I'd cross every ocean.", "Forever isn't long enough with you."],
+      G:["God must love me—He gave me you.", "Good morning is better next to you."],
+      H:["Hold my hand, hold my heart.", "Home is wherever you are."],
+      I:["I love you more than yesterday, less than tomorrow.", "In your eyes, I find peace."],
+      J:["Just your smile can heal my day.", "Je t'aime—today and every day."],
+      K:["Kisses from me, sunshine for you.", "Kindness in your heart makes me melt."],
+      L:["Love looks prettier on us.", "Lucky me, loving you."],
+      M:["My favorite place is by your side.", "Meri jaan, tum ho meri khushi."],
+      N:["No distance can dull our spark.", "Nothing feels complete without you."],
+      O:["Only you make me feel this way.", "One lifetime? I want many with you."],
+      P:["Perfect is the way you laugh.", "Pyar ki dictionary: tumhara naam."],
+      Q:["Quite simply, you're my everything.", "Queen of my little world."],
+      R:["Right beside you is where I belong.", "Rab ne bana di jodi—us."],
+      S:["Soulmates? That's our story.", "Sukoon milta hai tumse."] ,
+      T:["Thank you for choosing me.", "Tum muskurati ho, dil jeet leti ho."],
+      U:["Until my last breath, it's you.", "Uff, that smile!"],
+      V:["Valentine, every day—because of you.", "Vows kept, love growing."],
+      W:["With you, I have everything.", "Waking up to you is my favorite."],
+      X:["XOXO: my forever hugs and kisses.", "Extra love, only for you."],
+      Y:["You're the poem my heart writes.", "You + Me = Always."],
+      Z:["Zindagi tum ho meri.", "Zooming through life with you by my side."]
+    };
+
+    const randomPool = [
+      "I fall in love with your laugh every single day.",
+      "You're my safe place and wild adventure at once.",
+      "Jitna socha tha, tum usse bhi zyada khoobsurat ho.",
+      "Coffee + you = perfect morning.",
+      "I don't need a reason; I just love you.",
+      "Har dua mein sirf tumhara naam hota hai.",
+      "You are the 'wow' in my everyday.",
+    ];
+
+    // --- UTILS ---
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+    const say = (text, lang) => {
+      const s = new SpeechSynthesisUtterance(text);
+      if (lang) s.lang = lang;
+      s.rate = 1; s.pitch = 1; s.volume = 1;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(s);
+    };
+
+    function typeText(el, text){
+      el.textContent = '';
+      let i = 0; const speed = 14; // ms per char
+      return new Promise(res=>{
+        const id = setInterval(()=>{
+          el.textContent = text.slice(0, i++);
+          if(i>text.length){ clearInterval(id); res(); }
+        }, speed);
+      });
+    }
+
+    function burstHearts(x, y){
+      const b = document.getElementById('burst');
+      for(let i=0;i<18;i++){
+        const sp = document.createElement('span');
+        sp.textContent = ['💖','💞','💘','💕','💗'][i%5];
+        sp.style.left = x + 'px';
+        sp.style.top  = y + 'px';
+        const ang = (Math.random()*2-1);
+        sp.style.setProperty('--x', (ang*120)+'px');
+        sp.style.setProperty('--y', ((Math.random()*2-1)*120)+'px');
+        b.appendChild(sp);
+        setTimeout(()=>sp.remove(), 1200);
+      }
+    }
+
+    function makeHeartsBG(){
+      const bg = document.getElementById('bgHearts');
+      const w = window.innerWidth; const h = window.innerHeight;
+      for(let i=0;i<30;i++){
+        const el = document.createElement('div');
+        el.className='heart'; el.textContent = ['❤','💖','💕','💗'][Math.floor(Math.random()*4)];
+        el.style.left = Math.random()*w + 'px';
+        el.style.bottom = (-20 - Math.random()*h*0.2) + 'px';
+        el.style.animationDuration = (6 + Math.random()*8) + 's';
+        el.style.animationDelay = (Math.random()*6) + 's';
+        bg.appendChild(el);
+      }
+    }
+
+    function updateCounter(){
+      const inpt = document.getElementById('startDate');
+      const out = document.getElementById('counter');
+      if(!inpt.value){ out.textContent = 'Days in love: 0'; return; }
+      const start = new Date(inpt.value);
+      const now = new Date();
+      const diff = Math.floor((now - start)/(1000*60*60*24));
+      out.textContent = `Days in love: ${diff.toLocaleString()}`;
+    }
+
+    function personalize(str){
+      const name = document.getElementById('nameIn').value.trim() || 'Bhakti';
+      return str.replaceAll('{name}', name || 'my love');
+    }
+
+    // --- UI BUILD ---
+    function buildGrid(){
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      Object.keys(letterMessages).forEach(k=>{
+        const t = document.createElement('button');
+        t.className = 'tile'; t.setAttribute('data-letter', k);
+        t.innerHTML = `<div class="letter">${k}</div><div class="line">Tap to play</div>`;
+        grid.appendChild(t);
+      });
+    }
+
+    async function showLine(letter, fromClickEvt){
+      const lines = letterMessages[letter];
+      const line = personalize(lines[Math.floor(Math.random()*lines.length)]);
+      const big = document.getElementById('bigLetter');
+      const typed = document.getElementById('typed');
+      big.textContent = letter;
+      await typeText(typed, line);
+      const lang = document.getElementById('voiceLang').value;
+      say(line, lang);
+      if(fromClickEvt){ burstHearts(fromClickEvt.clientX, fromClickEvt.clientY); }
+    }
+
+    // --- EVENTS ---
+    function attachEvents(){
+      document.getElementById('grid').addEventListener('click', e=>{
+        const tile = e.target.closest('.tile'); if(!tile) return;
+        showLine(tile.getAttribute('data-letter'), e);
+      });
+
+      document.getElementById('nameIn').addEventListener('input', e=>{
+        document.querySelector('.title').textContent = e.target.value ? `To the Love of My Life — ${e.target.value} 💖` : 'To the Love of My Life — Bhakti 💖';
+      });
+
+      document.getElementById('startDate').addEventListener('change', updateCounter);
+      setInterval(updateCounter, 60*1000);
+
+      // Add Memory modal
+setInterval(updateCounter, 60*1000);
+
+      // Add Memory modal
+      const dlg = document.getElementById('memodal');
+      document.getElementById('addLine').onclick = ()=> dlg.showModal();
+      document.getElementById('cancelMem').onclick = ()=> dlg.close();
+      document.getElementById('saveMem').onclick = ()=>{
+        const val = document.getElementById('memText').value.trim();
+        if(val){ randomPool.push(val); document.getElementById('memText').value=''; dlg.close(); heartToast('Saved to surprises!'); }
+      };
+
+      // Random surprise
+      document.getElementById('randomOne').onclick = (e)=>{
+        const pick = personalize(randomPool[Math.floor(Math.random()*randomPool.length)]);
+        document.getElementById('bigLetter').textContent = '💌';
+        typeText(document.getElementById('typed'), pick);
+        const lang = document.getElementById('voiceLang').value;
+        say(pick, lang);
+        burstHearts(e.clientX, e.clientY);
+      };
+
+      // Play A–Z
+      let playing = false; let timer=null; let idx=0; const letters = Object.keys(letterMessages);
+      document.getElementById('playAll').onclick = async function(){
+        if(playing){ playing=false; clearInterval(timer); this.textContent='▶ Play A–Z'; return; }
+        playing=true; this.textContent='⏸ Pause'; idx=0;
+        await showLine(letters[idx++]);
+        timer = setInterval(async()=>{
+          if(!playing) return; if(idx>=letters.length){ playing=false; clearInterval(timer); document.getElementById('playAll').textContent='▶ Play A–Z'; return; }
+          await showLine(letters[idx++]);
+        }, 2600);
+      };
+
+      // Music toggle (user must set src)
+      const music = document.getElementById('bgm');
+      const musicBtn = document.getElementById('musicBtn');
+      musicBtn.onclick = async ()=>{
+        if(!music.src){
+          // Hint: set your own file name or URL here
+          alert('Add your music: set the <audio id="bgm" src="your-music.mp3"> in the HTML.');
+          return;
+        }
+        if(music.paused){ await music.play(); musicBtn.textContent='♪ Music: On'; }
+        else{ music.pause(); musicBtn.textContent='♪ Music: Off'; }
+      }
+    }
+
+    function heartToast(text){
+      const d = document.createElement('div');
+      d.textContent = text + ' 💖';
+      d.style.position='fixed'; d.style.bottom='20px'; d.style.left='50%'; d.style.transform='translateX(-50%)';
+      d.style.padding='10px 14px'; d.style.background='#00000080'; d.style.border='1px solid #ffffff30'; d.style.borderRadius='12px'; d.style.backdropFilter='blur(8px)';
+      d.style.zIndex=1000; d.style.transition='all .3s ease';
+      document.body.appendChild(d);
+      setTimeout(()=>{ d.style.opacity='0'; d.style.transform='translateX(-50%) translateY(6px)'; }, 1200);
+      setTimeout(()=> d.remove(), 1600);
+    }
+
+    // INIT
+    buildGrid();
+    attachEvents();
+    makeHeartsBG();
+    showLine('A');
+  </script>
+</body>
+</html>
+.
